@@ -662,3 +662,49 @@ a {
 .link-back:hover {
   color: var(--gold-bright);
 }
+/* ============================================================
+   USUWANIE KOSZULKI (w widoku szczegółów)
+   ============================================================ */
+.detail__danger {
+  margin-top: 1.6rem;
+  padding-top: 1.2rem;
+  border-top: 1px dashed var(--paper-dim);
+}
+
+.btn--danger-ghost {
+  background: transparent;
+  border: 1px solid rgba(178, 58, 58, 0.4);
+  color: #b23a3a;
+}
+
+.btn--danger-ghost:hover {
+  background: rgba(178, 58, 58, 0.08);
+}
+
+.btn--danger {
+  background: #b23a3a;
+}
+
+.btn--danger:hover {
+  background: #c94747;
+}
+
+.delete-confirm__text {
+  font-size: 0.85rem;
+  color: var(--ink-dim);
+  margin: 0 0 0.7rem;
+}
+
+.delete-confirm .field-row {
+  grid-template-columns: 1fr auto;
+  align-items: start;
+}
+
+.delete-confirm input {
+  background: var(--paper-dim);
+  border: 1px solid #d8d5c8;
+  color: var(--ink);
+  border-radius: 8px;
+  padding: 0.65rem 0.8rem;
+  font-size: 0.9rem;
+}

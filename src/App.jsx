@@ -84,7 +84,14 @@ export default function App() {
         )}
       </div>
 
-      <JerseyDetail jersey={selected} onClose={() => setSelected(null)} />
+      <JerseyDetail
+        jersey={selected}
+        onClose={() => setSelected(null)}
+        onDeleted={() => {
+          reload()
+          setSelected(null)
+        }}
+      />
     </div>
   )
 }

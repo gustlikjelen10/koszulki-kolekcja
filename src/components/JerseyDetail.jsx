@@ -1,4 +1,5 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
+import { supabase, isSupabaseConfigured } from '../supabaseClient'
 
 const FIELDS = [
   ['Liga', 'league'],
@@ -11,7 +12,12 @@ const FIELDS = [
   ['Pochodzenie', 'provenance'],
 ]
 
-export default function JerseyDetail({ jersey, onClose }) {
+export default function JerseyDetail({ jersey, onClose, onDeleted }) {
+  const [confirming, setConfirming] = useState(false)
+  const [pin, setPin] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(null)
+
   useEffect(() => {
     if (!jersey) return
     const onKey = (e) => (e.key === 'Escape' ? onClose() : null)
@@ -23,7 +29,40 @@ export default function JerseyDetail({ jersey, onClose }) {
     }
   }, [jersey, onClose])
 
+  // Reset stanu usuwania za każdym razem, gdy otwierana jest inna koszulka.
+  useEffect(() => {
+    setConfirming(false)
+    setPin('')
+    setError(null)
+    setBusy(false)
+  }, [jersey?.id])
+
   if (!jersey) return null
+
+  async function handleDelete() {
+    if (!isSupabaseConfigured) {
+      setError('Baza danych nie jest podłączona.')
+      return
+    }
+    if (!pin) {
+      setError('Podaj PIN.')
+      return
+    }
+    setBusy(true)
+    setError(null)
+    try {
+      const { data, error: err } = await supabase.functions.invoke('delete-jersey', {
+        body: { pin, id: jersey.id },
+      })
+      if (err) throw err
+      if (data?.error) throw new Error(data.error)
+      onDeleted?.()
+    } catch (e) {
+      setError(/pin/i.test(e.message || '') ? 'Zły PIN.' : `Nie udało się usunąć: ${e.message}`)
+    } finally {
+      setBusy(false)
+    }
+  }
 
   return (
     <div className="overlay" onClick={onClose}>
@@ -76,6 +115,46 @@ export default function JerseyDetail({ jersey, onClose }) {
               <p>{jersey.trivia}</p>
             </div>
           )}
+
+          <div className="detail__danger">
+            {!confirming ? (
+              <button className="btn btn--danger-ghost" onClick={() => setConfirming(true)}>
+                Usuń koszulkę
+              </button>
+            ) : (
+              <div className="delete-confirm">
+                {error && <div className="formmsg formmsg--error">{error}</div>}
+                <p className="delete-confirm__text">
+                  Ta operacja jest nieodwracalna. Podaj PIN, żeby potwierdzić usunięcie{' '}
+                  <b>{jersey.club}</b> ({jersey.id}).
+                </p>
+                <div className="field-row">
+                  <input
+                    type="password"
+                    inputMode="numeric"
+                    placeholder="PIN"
+                    value={pin}
+                    onChange={(e) => setPin(e.target.value)}
+                    autoComplete="off"
+                  />
+                  <button className="btn btn--danger" onClick={handleDelete} disabled={busy}>
+                    {busy ? 'Usuwanie…' : 'Potwierdź usunięcie'}
+                  </button>
+                </div>
+                <button
+                  className="btn btn--ghost"
+                  style={{ marginTop: '0.6rem' }}
+                  onClick={() => {
+                    setConfirming(false)
+                    setPin('')
+                    setError(null)
+                  }}
+                >
+                  Anuluj
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>
